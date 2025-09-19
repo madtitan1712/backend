@@ -1,0 +1,75 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pdb
+*.so
+*.egg
+*.egg-info/
+.eggs/
+*.manifest
+*.spec
+
+# ---- Virtual Environments ----
+.env
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+
+# ---- IDE & Editors ----
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ---- Logs & Debug ----
+*.log
+*.pid
+*.seed
+*.cover
+*.DS_Store
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.cache/
+.dmypy.json
+
+# ---- FastAPI/Uvicorn ----
+*.db
+*.sqlite3
+*.sqlite
+*.db-journal
+*.uvicorn.log
+
+# ---- MongoDB ----
+*.ns
+*.wt
+*.mongod.lock
+*.wt
+diagnostic.data/
+journal/
+wiredtiger*
+mongod.log
+
+# ---- Docker ----
+*.dockerfile
+docker-compose.override.yml
+
+# ---- Testing ----
+tests/__pycache__/
+tests/.pytest_cache/
+
+# ---- Env variables ----
+.env.local
+.env.*.local
+*.env
+
+# ---- Build ----
+build/
+dist/
+pip-wheel-metadata/
