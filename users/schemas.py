@@ -1,12 +1,18 @@
 from pydantic import BaseModel, EmailStr
 from typing import List, Optional
 from datetime import datetime
+from enum import Enum
+
+class UserRoles(str, Enum):
+    ADMIN = "admin"
+    ALUMNI = "alumni"
+    STUDENT = "student"
 
 class UserCreate(BaseModel):
     full_name: str
     email: EmailStr
     password: str
-    role: str = "alumni"
+    role: UserRoles = UserRoles.ALUMNI
     department: Optional[str] = None
     batch_year: Optional[int] = None
 

@@ -1,9 +1,18 @@
 from datetime import datetime
 import uuid
+from fastapi import HTTPException, status
 from events.schemas import EventCreate, EventResponse, RSVP, ResourceCreate, EventAttendee
 from core.database import events_collection
+from core.permissions.rbac import check_event_type_permission, can_manage_event
 
 async def create_event(current_user: dict, event: EventCreate):
+    # Check if the user has permission to create this type of event
+    if not check_event_type_permission(current_user, event.event_type):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"You don't have permission to create {event.event_type} events"
+        )
+        
     event_id = str(uuid.uuid4())
     new_event = EventResponse(
         id=event_id,
@@ -51,9 +60,12 @@ async def update_event(event_id: str, update_data: dict, current_user: dict):
     if not event_dict:
         return None
         
-    # Only allow creator or admin to update
-    if event_dict["created_by"]["user_id"] != current_user["email"] and current_user["role"] != "admin":
-        return None
+    # Use the permission system to check if user can manage this event
+    if not can_manage_event(current_user, event_dict):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You don't have permission to update this event"
+        )
     
     # Update the document
     update_data["updated_at"] = datetime.utcnow()
@@ -74,8 +86,12 @@ async def deactivate_event(event_id: str, current_user: dict):
     if not event_dict:
         return None
     
-    if event_dict["created_by"]["user_id"] != current_user["email"] and current_user["role"] != "admin":
-        return None
+    # Use the permission system to check if user can manage this event
+    if not can_manage_event(current_user, event_dict):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You don't have permission to deactivate this event"
+        )
     
     # Update to deactivate
     await events_collection.update_one(
@@ -99,6 +115,13 @@ async def rsvp_event(event_id: str, current_user: dict, rsvp: RSVP):
     if not event_dict:
         return None
     
+    # Check if user role is allowed to RSVP
+    if current_user.get("role") not in ["student", "alumni", "admin"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your role doesn't allow you to RSVP to events"
+        )
+        
     attendee = {"user_id": current_user["email"], "status": rsvp.status}
     
     # Check if user already in attendees
@@ -147,8 +170,12 @@ async def add_resource(event_id: str, resource: ResourceCreate, current_user: di
     if not event_dict:
         return None
     
-    if event_dict["created_by"]["user_id"] != current_user["email"] and current_user["role"] != "admin":
-        return None
+    # Use the permission system to check if user can manage this event
+    if not can_manage_event(current_user, event_dict):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You don't have permission to add resources to this event"
+        )
     
     resource_dict = resource.dict()
     

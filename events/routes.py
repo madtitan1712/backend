@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException
 from events.schemas import EventCreate, EventResponse, RSVP, ResourceCreate
 from events.service import create_event, get_event, list_events, update_event, deactivate_event, rsvp_event, list_rsvps, add_resource
-from users.routes import get_current_user  # Reuse from users module
+from users.security import get_current_user, require_roles
+from core.permissions.rbac import has_permission, Permission
 
 router = APIRouter(prefix="/events", tags=["Events"])
 
@@ -35,6 +36,7 @@ async def deactivate_event_endpoint(event_id: str, current_user: dict = Depends(
     return event
 
 @router.post("/{event_id}/rsvp", response_model=list)
+@require_roles(["student", "alumni", "admin"])
 async def rsvp_event_endpoint(event_id: str, rsvp: RSVP, current_user: dict = Depends(get_current_user)):
     attendees = await rsvp_event(event_id, current_user, rsvp)
     if attendees is None:

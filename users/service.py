@@ -12,6 +12,11 @@ async def register_user(user: UserCreate):
     existing_user = await users_collection.find_one({"email": user.email})
     if existing_user:
         raise HTTPException(status_code=400, detail="Email already registered")
+        
+    # Validate role - only allow student or alumni for self-registration
+    # Admin creation should be handled separately by existing admins
+    if user.role not in ["student", "alumni"]:
+        raise HTTPException(status_code=400, detail="Invalid role. Must be 'student' or 'alumni'")
 
     # Create user data
     user_data = user.dict()

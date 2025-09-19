@@ -1,6 +1,11 @@
 fastapi
 uvicorn[standard]
 pymongo
+motor
 python-jose
 passlib[bcrypt]
 pydantic
+httpx
+email-validator
+httpx
+motor
