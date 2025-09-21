@@ -45,3 +45,16 @@ class ProfileUpdate(BaseModel):
     current_position: Optional[str] = None
     company: Optional[str] = None
     profile_picture_url: Optional[str] = None
+
+# Resume-related schemas
+class ResumeUploadResponse(BaseModel):
+    message: str
+    email: str
+    success: bool = True
+
+class SimilarUser(BaseModel):
+    email: str
+    similarity: float
+
+class SimilarUsersResponse(BaseModel):
+    similar_users: List[SimilarUser]

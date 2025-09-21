@@ -21,7 +21,7 @@ except ImportError as e:
 
 # MongoDB connection
 MONGO_URI = "mongodb://localhost:27017"
-DATABASE_NAME = "alumni_app"
+DATABASE_NAME = "alumni_app_test"
 
 # Password hashing
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
